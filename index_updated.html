@@ -1,0 +1,410 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>За нашим горизонтом</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Georgia, serif;
+    background: #101316;
+    color: #fff;
+    min-height: 100vh;
+}
+
+header {
+    text-align: center;
+    padding: 65px 20px 35px;
+}
+
+header h1 {
+    font-size: 38px;
+    font-weight: normal;
+    margin-bottom: 15px;
+}
+
+header p {
+    color: #c4c4c4;
+    font-size: 17px;
+}
+
+.gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 22px;
+    max-width: 1250px;
+    padding: 25px;
+    margin: 0 auto 60px;
+}
+
+.card {
+    position: relative;
+    height: 330px;
+    border-radius: 12px;
+    overflow: hidden;
+    cursor: pointer;
+    background-size: cover;
+    background-position: center;
+    display: flex;
+    align-items: flex-end;
+    transition: transform 0.3s ease;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+}
+
+.card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        transparent 35%,
+        rgba(0, 0, 0, 0.75)
+    );
+}
+
+.card h2 {
+    position: relative;
+    z-index: 1;
+    padding: 25px;
+    font-size: 25px;
+    font-weight: normal;
+    text-shadow: 0 2px 8px #000;
+}
+
+.page {
+    display: none;
+    position: relative;
+    min-height: 100vh;
+    padding: 90px 20px;
+    overflow: hidden;
+    isolation: isolate;
+}
+
+.page.active {
+    display: block;
+    animation: appear 0.7s ease;
+}
+
+@keyframes appear {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+.page-image {
+    position: absolute;
+    z-index: -2;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    min-height: 100%;
+    object-fit: cover;
+    object-position: center;
+}
+
+.page::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    pointer-events: none;
+}
+
+.page[data-theme="sunset"]::before {
+    background: rgba(75, 38, 17, 0.16);
+}
+
+.page[data-theme="ocean"]::before {
+    background: rgba(5, 23, 45, 0.20);
+}
+
+.page[data-theme="forest"]::before {
+    background: rgba(13, 35, 22, 0.20);
+}
+
+.page[data-theme="storm"]::before {
+    background: rgba(8, 16, 27, 0.28);
+}
+
+.page[data-theme="future"]::before {
+    background: rgba(75, 58, 31, 0.16);
+}
+
+.content {
+    max-width: 750px;
+    margin: 0 auto;
+    padding: 45px 35px;
+    text-align: center;
+    background: rgba(25, 27, 27, 0.42);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 14px;
+    box-shadow: 0 8px 35px rgba(0, 0, 0, 0.15);
+}
+
+.content h1 {
+    font-size: 34px;
+    font-weight: normal;
+    margin-bottom: 35px;
+}
+
+.poem {
+    white-space: pre-line;
+    font-size: 18px;
+    line-height: 2;
+    color: #fff;
+}
+
+.back {
+    display: block;
+    margin: 0 auto 30px;
+    padding: 12px 25px;
+    color: white;
+    background: rgba(20, 20, 20, 0.45);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 8px;
+    font-family: Georgia, serif;
+    font-size: 16px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.back:hover {
+    background: rgba(255, 255, 255, 0.18);
+}
+
+@media (max-width: 600px) {
+    header {
+        padding-top: 45px;
+    }
+
+    header h1 {
+        font-size: 30px;
+    }
+
+    .gallery {
+        grid-template-columns: 1fr;
+        padding: 18px;
+    }
+
+    .card {
+        height: 280px;
+    }
+
+    .page {
+        padding: 60px 15px;
+    }
+
+    .content {
+        padding: 35px 20px;
+    }
+
+    .content h1 {
+        font-size: 28px;
+    }
+
+    .poem {
+        font-size: 16px;
+        line-height: 1.9;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div id="home">
+
+    <header>
+        <h1>Немного о тебе</h1>
+        <p>Пять разных чувств, которые напоминают мне о тебе</p>
+    </header>
+
+    <main class="gallery" id="gallery"></main>
+
+</div>
+
+<section class="page" id="page">
+    <img class="page-image" id="pageImage" alt="">
+
+    <button class="back" onclick="goHome()">← Назад</button>
+
+    <div class="content">
+        <h1 id="pageTitle"></h1>
+        <div class="poem" id="pagePoem"></div>
+    </div>
+</section>
+
+<script>
+
+const places = [
+
+    {
+        title: "Улыбка в лучах заката",
+        theme: "sunset",
+        image: "images/sunset.jpg",
+        poem: `Юль...
+
+Знаешь, смотря на твою улыбку
+я вспоминаю тёплые летние дни
+когда и так хорошо
+но с тобой становится куда лучше
+
+Она такая же прекрасная
+как летний закат
+красивая и притягательная
+и с каждым разом
+я не устаю надеяться
+увидеть её снова`
+    },
+
+    {
+        title: "Глубина твоих глаз",
+        theme: "ocean",
+        image: "images/eyes.jpg",
+        poem: `А глаза твои будоражат
+словно холодная вода
+бодрят и расширяют зрачки
+заставляя забыть обо всём вокруг
+
+Прекраснее них я видел
+разве что тебя всю
+ведь даже самый глубокий океан
+не сравнится с глубиной твоих глаз`
+    },
+
+    {
+        title: "Там, где мне спокойно с тобой",
+        theme: "forest",
+        image: "images/calm.jpg",
+        poem: `Знаешь, с тобой спокойствие
+это не то чтобы скучно
+это место, где хочется быть
+и не уходить целую вечность
+
+Быть в нём как можно глубже
+раствориться и потеряться
+словно в густом тумане
+заблудиться и не бояться
+а просто наслаждаться`
+    },
+
+    {
+        title: "Даже среди твоих штормов",
+        theme: "storm",
+        image: "images/storm.jpg",
+        poem: `Знаешь, видя твою злость и беспокойство
+мне совсем не хочется отстраняться
+наоборот, хочется вникнуть глубже
+понять, что скрывается за этой бурей
+
+Мне хочется помочь тебе пережить её
+быть рядом, пока океан не успокоится
+чтобы среди всех этих волн
+снова появилось место для счастья`
+    },
+
+    {
+        title: "За нашим горизонтом",
+        theme: "future",
+        image: "images/horizon.jpg",
+        poem: `Смотря на тебя я не могу представить будущее без тебя
+
+словно жизнь без восхода солнца
+теряет свой смысл
+
+С тобой я хочу построить семью
+и прожить всю жизнь рядом
+
+С моей красавицей
+с прекрасными тёмно-шоколадными волосами
+пышными и длинными словно ручей
+с волнами которых играют солнечные блики
+
+И с милым лицом
+которое напоминает мне о веселье и радости`
+    }
+
+];
+
+const gallery = document.getElementById("gallery");
+
+places.forEach((place, index) => {
+
+    const card = document.createElement("div");
+
+    card.className = "card";
+
+    card.style.backgroundImage = `url("${place.image}")`;
+
+    card.innerHTML = `<h2>${place.title}</h2>`;
+
+    card.addEventListener("click", () => openPage(index));
+
+    gallery.appendChild(card);
+
+});
+
+function openPage(index) {
+
+    const place = places[index];
+
+    const home = document.getElementById("home");
+    const page = document.getElementById("page");
+
+    home.style.display = "none";
+
+    page.dataset.theme = place.theme;
+
+    document.getElementById("pageImage").src = place.image;
+    document.getElementById("pageImage").alt = place.title;
+
+    document.getElementById("pageTitle").textContent = place.title;
+    document.getElementById("pagePoem").textContent = place.poem;
+
+    page.classList.remove("active");
+
+    void page.offsetWidth;
+
+    page.classList.add("active");
+
+    window.scrollTo({
+        top: 0,
+        behavior: "instant"
+    });
+
+}
+
+function goHome() {
+
+    const page = document.getElementById("page");
+
+    page.classList.remove("active");
+
+    document.getElementById("home").style.display = "block";
+
+    window.scrollTo({
+        top: 0,
+        behavior: "instant"
+    });
+
+}
+
+</script>
+
+</body>
+</html>
